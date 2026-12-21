@@ -11,9 +11,18 @@ constexpr ZenFn* kernels[3][4]={
  {zen3x1,zen3x2,zen3x3,zen3x4},
  {zen4x1,zen4x2,zen4x3,zen4x4}
 };
+#ifdef LAMQ_V14
+#include "../v14/xeon.h"
+#endif
 static inline void runzen(const Job& z,const float* x,float* y,int m,int n,int lo,int count){
  assert(z.k>=2 && z.k<=4 && z.t>=1 && z.t<=4 && z.sc && n>=64 && n%64==0 && count>0);
  const void* tables[3]={quad,pairtable<3>(),pairtable<4>()};
+#ifdef LAMQ_V14
+ if((z.k==2 && xeon::pairs)||xeon::direct_lut(z,n)){
+  xeon::run(z,x,y,m,n,lo,count,false);
+  return;
+ }
+#endif
  auto fn=kernels[z.k-2][z.t-1];
  fn(z.code+(lo+1)*(n*z.k/8),x+z.first*n,y+z.first*m+lo,z.sc+lo,tables[z.k-2],count,n,m);
 }

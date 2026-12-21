@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v14 on Intel Xeon](v14/README.md)** · [中文实测](v14/README.zh-CN.md) · [Raw data](v14/results/)
+
+The v14 branch adds a CPU text benchmark and an opt-in worker. The recording below was made with v13.
+
 **English** · [简体中文](README.zh-CN.md) · [60-second replay](docs/pelicans.mp4) · [Raw timings](v13/recorded/timings.csv)
 
 We ran **Qwen4-35B-A3B** on a Codex Linux VM with **9 vCPUs, 9.73 GiB of available RAM and no GPU**. The v13 experiment took a drawing through two passes. First the model wrote SVG from a single prompt. Then it inspected a PNG of its own drawing and called a local tool to edit the SVG. At the Off setting this took **13 min 22 s**, with **5.99 tokens/s** during decoding and a peak of **3.38 GiB** in the language model process.

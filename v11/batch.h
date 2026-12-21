@@ -61,6 +61,12 @@ template<int G> static void experts_impl(const float* x,float*y,const Job* jobs,
  assert(len==count);
  work::launch(count*m/G,[&](int j){
   const Job& z=jobs[order[j*G/m]];int lo=(j*G)%m;
+#ifdef LAMQ_V14
+  if(xeon::direct_lut(z,n)){
+   xeon::run(z,x,y,m,n,lo,G,false);
+   return;
+  }
+#endif
   if(hybrid && n==512 && z.k==3 && z.t>=2){
    Packed<3> f;
    multirows<3>(f,x+z.first*n,y+z.first*m,z.code,z.sc,z.t,m,n,lo,lo+G);

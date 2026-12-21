@@ -38,14 +38,26 @@
 // v8 batched prompt GEMM uses two accumulators per token, while
 // singletons and the speculative verifier use four.
 #ifdef PREFILL
+#ifdef XEON_LUT
+#define ZNAME ip
+#else
 #define ZNAME pp
+#endif
 .set chains,2
 #else
+#ifdef XEON_LUT
+#define ZNAME ix
+#else
 #define ZNAME zen
+#endif
 .set chains,4
 #endif
 .macro STEP k,t,q,top
+#ifdef XEON_LUT
+ .if 1
+#else
  .if \k>2
+#endif
   .if \q==0
    .if \top
     vmovdqu8 zmm5{k7}{z},ZMMWORD PTR [rdi-8*\k]
@@ -53,6 +65,26 @@
     vmovdqu8 zmm5{k6}{z},ZMMWORD PTR [rdi-8*\k]
    .endif
   .endif
+#ifdef XEON_LUT
+  .if \k>2
+   // 3/4-bit on Xeon: use all 16 gather lanes, with 4096 FP32
+   // values in L1 instead of 32768/65536 pairs in L2.
+  .if \q==0
+   vpermb zmm3,zmm6,zmm5
+  .elseif \q==1
+   vpermb zmm3,zmm7,zmm5
+  .elseif \q==2
+   vpermb zmm3,zmm10,zmm5
+  .else
+   vpermb zmm3,zmm11,zmm5
+  .endif
+  vpsrlvd zmm3,zmm3,zmm8
+  vpandd zmm3,zmm3,zmm9
+  vpxord xmm0,xmm0,xmm0
+  kxnorw k1,k1,k1
+  vpgatherdd zmm0{k1},DWORD PTR [r8+zmm3*4]
+  .else
+#endif
   .if \q==0
    vpermb zmm3,zmm6,zmm5
   .elseif \q==2
@@ -61,7 +93,7 @@
    vextractf64x4 ymm3,zmm3,1
   .endif
   .if (\q==0)+(\q==2)
-   .if \k==3
+   .if \k!=4
     vpsrlvd zmm3,zmm3,zmm8
    .endif
    vpandd zmm3,zmm3,zmm9
@@ -69,6 +101,9 @@
   vpxord xmm0,xmm0,xmm0
   kxnorw k1,k1,k1
   vpgatherdq zmm0{k1},QWORD PTR [r8+ymm3*8]
+#ifdef XEON_LUT
+  .endif
+#endif
  .else
   QUADS %(\q*4),\top
  .endif
@@ -170,11 +205,25 @@ ZNAME\k\()x\t:
   lea r14,[r9+4*r10]
   lea r15,[r10+8*r10]
  .endif
+#ifdef XEON_LUT
+ .if 1
+#else
  .if \k>2
+#endif
   vmovdqa64 zmm6,[rip+.Lperma\k]
   vmovdqa64 zmm7,[rip+.Lpermb\k]
   vmovdqa64 zmm8,[rip+.Lshift\k]
+#ifdef XEON_LUT
+  .if \k>2
+   vmovdqa64 zmm10,[rip+.Lperma\k+128]
+   vmovdqa64 zmm11,[rip+.Lperma\k+192]
+   mov eax,4095
+  .else
+#endif
   mov eax,(1<<(12+\k))-1
+#ifdef XEON_LUT
+  .endif
+#endif
   vpbroadcastd zmm9,eax
   mov rax,(1<<(8*\k))-1
   kmovq k7,rax
@@ -285,25 +334,31 @@ ZNAME\k\()x\t:
 
 .section .rodata
 .align 64
-// For pair j in [0,32), window starts at bit (31-j)*2*k.
-// Four adjacent source bytes form a little-endian word before masking.
-.macro PERMUTE_TABLE k
+// The pair and direct tables use the same row boundaries. Direct
+// gathers consume one 12-bit window per lane instead of two.
+.macro PERMUTE_TABLE k,width
  .Lperma\k:
- .set pos,31
- .rept 32
-  .if pos==15
+ .set pos,(64/\width)-1
+ .rept (64/\width)
+  .if pos==(64/\width)-17
    .Lpermb\k:
   .endif
-  .set first,(pos*2*\k)/8
+  .set first,(pos*\width*\k)/8
   .byte first,first+1,first+2,first+3
   .set pos,pos-1
  .endr
  .Lshift\k:
- .set pos,31
+ .set pos,15
  .rept 16
-  .long (pos*2*\k)%8
+  .long (pos*\width*\k)%8
   .set pos,pos-1
  .endr
 .endm
-PERMUTE_TABLE 3
-PERMUTE_TABLE 4
+#ifdef XEON_LUT
+PERMUTE_TABLE 2,2
+PERMUTE_TABLE 3,1
+PERMUTE_TABLE 4,1
+#else
+PERMUTE_TABLE 3,2
+PERMUTE_TABLE 4,2
+#endif

@@ -285,7 +285,14 @@ struct Layer{
     if(ready){
      at=now();(prefill?ppgroup:batchgroup)(a.data(),b.data(),jobs.data(),ready,1024,2048);
      met.gu+=now()-at;met.group+=now()-at;
+#ifdef LAMQ_V14
+     // During MTP verification, finish the ready projections before the
+     // I/O fence only when there is a cold tail to overlap.
+     static const bool overlap=env("V14_OVERLAP","1")=="1";
+     if(prefill||(overlap&&ready<count)){
+#else
      if(prefill){
+#endif
       // Hot and cold groups have disjoint output rows. Finish the hot
       // rows while the file reader brings the cold rows into memory.
       done=ready;offset=ready<count?jobs[ready].first:total;

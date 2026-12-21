@@ -17,11 +17,22 @@ struct Stage {
  bool async_hints=env("ASYNC_HINTS","0")=="1";
  cpu_set_t initial{};
  Stage(){CPU_ZERO(&initial);sched_getaffinity(0,sizeof(initial),&initial);}
- void loop(){
+#ifdef LAMQ_V14
+ // Read placement is independent of compute placement. Use the last N
+ // allowed CPUs round-robin, or the complete process cpuset with zero.
+ int reader_cpus=stoi(env("V14_READER_CPUS","1"));
+#endif
+ void loop(int worker_id){
   if(env("PIN","0")=="1" && CPU_COUNT(&initial)>1){
    auto chosen=initial;
    if(env("RESERVE","1")=="1"){
+#ifdef LAMQ_V14
+    int span=min(reader_cpus,CPU_COUNT(&initial));
+    int skip=span?worker_id%span:0;
+    for(int i=CPU_SETSIZE-1;span&&i>=0;i--)if(CPU_ISSET(i,&initial)&&skip--==0){
+#else
     for(int i=CPU_SETSIZE-1;i>=0;i--)if(CPU_ISSET(i,&initial)){
+#endif
      CPU_ZERO(&chosen);CPU_SET(i,&chosen);break;
     }
    }
@@ -53,7 +64,10 @@ struct Stage {
  void launch(int f,const Expert* tab,const IDs& wanted,Mapping* previous){
   if(team.empty()){
    readers=stoi(env("READERS","2"));check(readers>=1&&readers<=8,"readers");
-   for(int i=0;i<readers;i++)team.emplace_back([this]{loop();});
+#ifdef LAMQ_V14
+   check(reader_cpus>=0&&reader_cpus<=CPU_SETSIZE,"invalid V14_READER_CPUS");
+#endif
+   for(int i=0;i<readers;i++)team.emplace_back([this,i]{loop(i);});
   }
   fd=f;count=wanted.size();release=previous;
   for(int i=0;i<count;i++){

@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v14 的 Intel Xeon 实测](v14/README.zh-CN.md)** · [English](v14/README.md) · [原始数据](v14/results/)
+
+v14 分支增加了可选的 CPU 推理引擎和纯文本对照测试。下方鹈鹕视频来自 v13。
+
 [English](README.md) · **简体中文** · [一分钟演示](docs/pelicans.mp4) · [逐阶段计时](v13/recorded/timings.csv)
 
 我们在 Codex 自带的 Linux 虚拟机上，用 **9 个 vCPU、9.73 GiB 可用内存，纯 CPU 跑通了千问 Qwen4-35B-A3B**。我们让它先写 SVG，再看一眼自己画的图，调用工具改一遍。关闭思考时，两轮共耗时 **13 分 22 秒**，合并解码速度 **5.99 tok/s**，语言模型进程的峰值 RSS 为 **3.38 GiB**。

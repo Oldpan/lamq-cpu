@@ -1,0 +1,48 @@
+{
+  "calls": [
+    {
+      "name": "lookup_stock",
+      "args": {
+        "sku": "GX-42"
+      }
+    }
+  ],
+  "final": {
+    "sku": "GX-42",
+    "bin": "C17",
+    "available": 23
+  },
+  "stats": [
+    {
+      "input": 290,
+      "cached": 0,
+      "output": 30,
+      "thought": 0,
+      "ttft": 18.97384113,
+      "visible": 18.97736673,
+      "wall": 26.06094425,
+      "rssGiB": 3.1489524841308594,
+      "ok": 21,
+      "total": 21,
+      "ended": 1,
+      "pinned": 290,
+      "tps": 4.091939895464652
+    },
+    {
+      "input": 351,
+      "cached": 290,
+      "output": 20,
+      "thought": 0,
+      "ttft": 6.237102821,
+      "visible": 6.238111241000002,
+      "wall": 10.23830378,
+      "rssGiB": 3.251384735107422,
+      "ok": 14,
+      "total": 14,
+      "ended": 1,
+      "pinned": 351,
+      "tps": 4.74857428924254
+    }
+  ],
+  "total": 38.127267036
+}

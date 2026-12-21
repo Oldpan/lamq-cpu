@@ -11,7 +11,13 @@ export function render(messages,tools=[],effort='off'){
  return template.render({messages,tools,reasoning_effort:effort,add_generation_prompt:true});
 }
 export function worker(){
- const child=spawn('v13/worker',[],{cwd:base,env:{...process.env,OMP_NUM_THREADS:'9',DECODE_THREADS:'8',OMP_WAIT_POLICY:'PASSIVE',GOMP_SPINCOUNT:'200000',MALLOC_ARENA_MAX:'2',MALLOC_MMAP_THRESHOLD_:'16777216',PIN:'1',RESERVE:'1',STAGE:'1',READERS:'2',ASYNC_HINTS:'0',EARLY_DROP:'1',HYBRID:'1',FLEX:'1'},stdio:['pipe','pipe','inherit']});
+ const v14=process.env.LAMQ_ENGINE==='v14';
+ const defaults={OMP_NUM_THREADS:'9',DECODE_THREADS:'8',OMP_WAIT_POLICY:'PASSIVE',GOMP_SPINCOUNT:'200000',MALLOC_ARENA_MAX:'2',MALLOC_MMAP_THRESHOLD_:'16777216',PIN:'1',RESERVE:'1',STAGE:'1',READERS:'2',ASYNC_HINTS:'0',EARLY_DROP:'1',HYBRID:'1',FLEX:'1'};
+ const env={...process.env,...defaults};
+ if(v14){
+  for(const k of Object.keys(defaults))if(process.env[k]!=null)env[k]=process.env[k];
+ }
+ const child=spawn(v14?'v14/worker':'v13/worker',[],{cwd:base,env,stdio:['pipe','pipe','inherit']});
  const lines=createInterface({input:child.stdout,crlfDelay:Infinity})[Symbol.asyncIterator]();
  async function read(){const r=await lines.next();if(r.done)throw Error("Engine closed "+child.exitCode);return r.value}
  let q=read().then(x=>{if(x!=='READY')throw Error(x)});

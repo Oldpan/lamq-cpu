@@ -1,4 +1,7 @@
 #include "mtp.hpp"
+#ifdef LAMQ_V14
+#include "../v14/policy.hpp"
+#endif
 #include <sstream>
 #include <random>
 // One pinned prefix. Prefix KV and complete QSA groups stay in their original
@@ -54,7 +57,14 @@ int choose(const Vec&z,int row,int seed,mt19937&g){
  return a[lower_bound(c,c+last+1,u)-c];
 }
 int main()try{
+#ifdef LAMQ_V14
+ const int tg=threads_from("DECODE_THREADS",8);
+ omp_set_dynamic(0);omp_set_num_threads(threads_from("OMP_NUM_THREADS",9));cache.limit=0;
+ const bool profile=env("V14_PROFILE","0")=="1";
+ const string modeSetting=env("V14_DEPTH","auto");
+#else
  const int tg=8;omp_set_dynamic(0);omp_set_num_threads(9);cache.limit=0;
+#endif
  context_cap=65536;Tokenizer tok;
  for(auto &it:tok.added)tok.words[it.second]=it.first;
  Model m(tg);Draft d(m);Prefix saved,blank;
@@ -115,6 +125,16 @@ int main()try{
   mt19937 rng(seed);int count=0,offers=0,accepted=0,thought=0;
   double ttft=0;int pending=-1;
   auto emit=[&](const Vec&z,int row){
+#ifdef LAMQ_TRACE_TARGET
+   // Test-only trace on fd 3. Record only target rows that actually emit,
+   // in exactly the same order even if proposal counts differ.
+   const char* ptr=reinterpret_cast<const char*>(z.data()+size_t(row)*VOC);
+   for(size_t left=sizeof(float)*VOC;left;){
+    ssize_t done=write(3,ptr,left);
+    if(done<0&&errno==EINTR)continue;
+    check(done>0,"logit trace write");ptr+=done;left-=done;
+   }
+#endif
    int id=choose(z,row,seed,rng);count++;
    if(count==1)ttft=now()-begin;
    if(count==1||count%128==0)cout<<"P "<<count<<" "<<now()-begin<<endl;
@@ -126,9 +146,19 @@ int main()try{
    }
    return id;
   };
+#ifdef LAMQ_V14
+  ProposalDepth policy(modeSetting);
+  double ppGroup=met.group,ppIo=met.access,ppAttn=met.attention;
+  if(profile)met.reset();
+#endif
   pending=emit(first,0);tiled=true;
   while(count<limit&&!is_end(pending)){
-   int budget=min(2,limit-count-1);IDs inputs={pending};int base=d.pos;
+#ifdef LAMQ_V14
+   int budget=policy.budget(limit-count);
+#else
+   int budget=min(2,limit-count-1);
+#endif
+   IDs inputs={pending};int base=d.pos;
    if(budget){
     check(base+1==m.pos,"draft offset");pool_start(tg);
     Vec h(m.hidden.end()-8192,m.hidden.end());
@@ -144,9 +174,20 @@ int main()try{
     m.commit(inputs,ok+1);d.truncate(base+1);
     if(ok&&count<limit&&!is_end(pending))d.sync(IDs(inputs.begin()+1,inputs.begin()+ok+1),m.hidden.data());
    }
+#ifdef LAMQ_V14
+   policy.observe(ok,k);
+#endif
    offers+=k;accepted+=ok;
   }
   auto elapsed=now()-begin;
+#ifdef LAMQ_V14
+  if(profile){
+   cerr<<setprecision(8)<<"profile pp_gu_dn="<<ppGroup<<" pp_access="<<ppIo<<" pp_attn="<<ppAttn
+       <<" gu_dn="<<met.group<<" access="<<met.access<<" attn="<<met.attention
+       <<" moe="<<met.moe<<" head="<<met.head<<" depth_rounds="
+       <<policy.rounds[1]<<","<<policy.rounds[2]<<","<<policy.rounds[3]<<endl;
+  }
+#endif
   pool_stop();tiled=false;stage.wait();if(m.prev){m.prev->discard();m.prev=nullptr;}
   cout<<setprecision(10)<<"D "<<n<<" "<<reused<<" "<<count<<" "<<thought<<" "<<ttft<<" "<<elapsed<<" "<<rss()<<" "<<accepted<<" "<<offers<<" "<<is_end(pending)<<" "<<saved.ids.size()<<endl;
  }

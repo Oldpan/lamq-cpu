@@ -103,7 +103,13 @@ template<int K> static void pp_many(const Job& z,const float* x,float* y,int m,i
   for(int d=0;d<cnt;d++){
    const B *p=z.code+(i+d)*(n*K/8);
    for(int j=0;j<n;j+=64){
-    F a,b,c,e;f.get(p,j,n,a,b,c,e);float* v=w+d*n+j;
+    F a,b,c,e;
+#ifdef LAMQ_V14
+    if(K==2&&xeon::pairs)xeon::unpack(p,j,n,a,b,c,e);
+    else
+#endif
+    f.get(p,j,n,a,b,c,e);
+    float* v=w+d*n+j;
     _mm512_store_ps(v,a);_mm512_store_ps(v+16,b);_mm512_store_ps(v+32,c);_mm512_store_ps(v+48,e);
    }
   }
@@ -123,6 +129,12 @@ extern "C" void ppgroup(const float* x,float* y,const Job *jobs,int count,int m,
  work::launch(count*(m/grain),[&](int j){
   const Job& z=jobs[order[j/(m/grain)]];int lo=(j*grain)%m;
   if(z.t==1){runzen(z,x,y,m,n,lo,grain);return;}
+#ifdef LAMQ_V14
+  if(z.t<=10 && ((z.k==2 && xeon::pairs)||xeon::direct_lut(z,n))){
+   xeon::run(z,x,y,m,n,lo,grain,true);
+   return;
+  }
+#endif
   if(z.t>10){
    const float* in=x+z.first*n;float* out=y+z.first*m;
    if(z.k==2)pp_many<2>(z,in,out,m,n,lo,lo+grain);

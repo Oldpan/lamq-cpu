@@ -35,3 +35,8 @@ node_modules/
 # Inference goes into results, the reference data stays in recorded.
 /v13/results/
 /v13/recorded/LAMQ-v13-Pelicans.*
+/v14/worker
+/v14/check
+/v14/trace13
+/v14/trace14
+/v14/local/
