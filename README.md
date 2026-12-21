@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v15 multi-turn chat](v15/README.md)** · [中文实测](v15/README.zh-CN.md) · [Ten-turn transcripts](v15/results/)
+
+Set `LAMQ_ENGINE=v15` after building the chat worker for incremental HTTP text, reuse of committed replies and bounded session switching. The v15 comparison used an AMD EPYC VM. The Intel measurements below cover a different workload.
+
 **[v14 on Intel Xeon](v14/README.md)** · [中文实测](v14/README.zh-CN.md) · [Raw data](v14/results/)
 
 The v14 branch adds a CPU text benchmark and an opt-in worker. The recording below was made with v13.
@@ -109,7 +113,7 @@ curl -sS http://127.0.0.1:8088/v1/chat/completions \
   -d '{"model":"lamq-stock","reasoning_effort":"off","temperature":0,"max_tokens":32,"messages":[{"role":"user","content":"What is 17 + 25? Give only the number."}]}'
 ```
 
-The adapter implements a subset of Chat Completions for a trusted single-user machine. Keep it on loopback. It accepts one inline PNG or JPEG per context, supports tool calls and validates JSON Schema after generation with up to one corrective retry. HTTP SSE buffers the validated answer. The drawing harness uses the local Pi bridge directly for incremental text. See [image input](v13/probes.mjs), [structured extraction](v13/extract.mjs), [prefix reuse](v13/cache.mjs) and [tool calling](v13/pi.mjs).
+The adapter implements a subset of Chat Completions for a trusted single-user machine. Keep it on loopback. It accepts one inline PNG or JPEG per context, supports tool calls and validates JSON Schema after generation with up to one corrective retry. HTTP SSE buffers validated responses. The [v15 worker](v15/README.md) streams ordinary text with thinking off. The drawing harness uses the local Pi bridge directly for incremental text. See [image input](v13/probes.mjs), [structured extraction](v13/extract.mjs), [prefix reuse](v13/cache.mjs) and [tool calling](v13/pi.mjs).
 
 ## Optional text benchmark
 

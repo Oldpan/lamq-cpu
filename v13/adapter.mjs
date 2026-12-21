@@ -1,9 +1,23 @@
 import http from 'node:http';
 import {randomUUID} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {worker} from './engine.mjs';
+import {worker,render} from './engine.mjs';
 import {promptOf} from './vision.mjs';
 import {buildTools,parseCalls,jsonFormat} from './format.mjs';
+import {liveSSE} from '../v15/stream.mjs';
+// A fixed system message can be processed before serving requests.
+// No user content is evaluated here. The worker still checks token identity.
+export async function preloadSystem(w,system,session=''){
+ if(!w.v15||typeof system!=='string')throw Error('Preloading requires v15 and a system string');
+ const start=performance.now(),marker=randomUUID();
+ const history=system?[{role:'system',content:system}]:[];
+ const raw=render([...history,{role:'user',content:marker}]);
+ const pos=raw.indexOf(marker);
+ if(pos<1)throw Error('Unexpected user message template');
+ // Mode 2 snapshots before the first output. Discard that prediction.
+ const r=await w.run({raw:raw.slice(0,pos),limit:1,seed:-1,cache:2,session});
+ return {tokens:r.input,elapsed_s:(performance.now()-start)/1000};
+}
 function normalize(m){
  if(!['user','assistant','system','developer','tool'].includes(m.role))throw Error('Invalid role');
  let content=m.content??'';
@@ -17,7 +31,7 @@ function normalize(m){
  }
  return result;
 }
-export async function complete(w,p,trace=()=>{}){
+export async function complete(w,p,trace=()=>{},stream){
  if(!p.messages?.length)throw Error('Empty messages');
  const msgs=p.messages.map(normalize),effort=p.reasoning_effort??'off';
  const choice=p.tool_choice??'auto';
@@ -39,10 +53,13 @@ export async function complete(w,p,trace=()=>{}){
   const at=prefixText?raw.indexOf(prefixText):-1;
   if(prefixText&&at===-1)throw Error('Prefix text missing from prompt');
   const prefix=prefixText?raw.slice(0,at+prefixText.length):'';
-  const {ids,text,...m}=await w.run({raw,image,limit,thinking:effort!=='off',seed,cache:p.cache===false?0:prefix?1:2,prefix});
+  const chat=!!w.v15&&!registry.size&&!format&&!image&&effort==='off';
+  const {ids,text,...m}=await w.run({raw,image,limit,thinking:effort!=='off',seed,cache:p.cache===false?0:prefix?1:2,prefix,
+   chat,session:p.cache_session,onText:chat?stream?.write:undefined});
   if(image)m.vision=image.stats;stats.push(m);trace(m);
   try{
-   const msg=parseCalls(text,registry);
+   // With no tools registered, XML examples in plain chat are literal text.
+   const msg=chat?{role:'assistant',content:text}:parseCalls(text,registry);
    if(msg.tool_calls&&!m.ended)throw Error('Incomplete tool response');
    if(choice==='required'&&!msg.tool_calls)throw Error('Missing function call');
    if(format&&!msg.tool_calls){
@@ -76,15 +93,28 @@ export async function listen(w,port=0,trace){
    const chunks=[];let len=0;
    for await(const c of req){if((len+=c.length)>18000000)throw Error('Request too large');chunks.push(c)}
    const body=JSON.parse(Buffer.concat(chunks));
-   const r=await complete(w,body,trace);
-   if(body.stream)bufferedSSE(res,r);else send(res,200,r);
-  }catch(e){send(res,e.status??400,{error:{message:e.message},attempts:e.attempts})}
+   const stream=body.stream&&w.v15?liveSSE(res):null;
+   const r=await complete(w,body,trace,stream);
+   if(res.destroyed)return;
+   if(res.headersSent)stream.end(r);
+   else if(body.stream)bufferedSSE(res,r);else send(res,200,r);
+  }catch(e){
+   if(res.destroyed)return;
+   const err={error:{message:e.message},attempts:e.attempts};
+   if(res.headersSent)res.end('data: '+JSON.stringify(err)+'\n\ndata: [DONE]\n\n');
+   else send(res,e.status??400,err);
+  }
  });
  await new Promise((resolve,reject)=>srv.on('error',reject).listen(port,'127.0.0.1',resolve));
  return {baseUrl:'http://127.0.0.1:'+srv.address().port+'/v1',close(){srv.close();srv.closeAllConnections()}};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const w=worker(),srv=await listen(w,Number(process.env.PORT??8088));
+ const w=worker();
+ if(process.env.V15_PRELOAD_SYSTEM!==undefined){
+  await w.ready;
+  console.error('System prefix',await preloadSystem(w,process.env.V15_PRELOAD_SYSTEM,process.env.V15_PRELOAD_SESSION));
+ }
+ const srv=await listen(w,Number(process.env.PORT??8088));
  console.log(srv.baseUrl);
  process.once('SIGINT',()=>{srv.close();w.close()});
 }

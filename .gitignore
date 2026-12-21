@@ -40,3 +40,6 @@ node_modules/
 /v14/trace13
 /v14/trace14
 /v14/local/
+
+/v15/local/
+/v15/worker

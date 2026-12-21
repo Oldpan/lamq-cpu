@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v15 多轮聊天实测](v15/README.zh-CN.md)** · [English](v15/README.md) · [10 轮对话原始记录](v15/results/)
+
+编译 v15 后设置 `LAMQ_ENGINE=v15`，即可启用普通文本实时推送、已生成回答复用和多会话缓存。v15 对照在 AMD EPYC 虚拟机完成。下面的 Intel 实验使用不同的任务。
+
 **[v14 的 Intel Xeon 实测](v14/README.zh-CN.md)** · [English](v14/README.md) · [原始数据](v14/results/)
 
 v14 分支增加了可选的 CPU 推理引擎和纯文本对照测试。下方鹈鹕视频来自 v13。
@@ -105,7 +109,7 @@ curl -sS http://127.0.0.1:8088/v1/chat/completions \
   -d '{"model":"lamq-stock","reasoning_effort":"off","temperature":0,"max_tokens":32,"messages":[{"role":"user","content":"What is 17 + 25? Give only the number."}]}'
 ```
 
-接口实现了 Chat Completions 的常用子集，仅适合可信的本机单用户环境。每段上下文可传一张内联 PNG 或 JPEG，支持工具调用和 JSON Schema。结构化输出采用生成后校验，失败时最多再纠正一次。HTTP SSE 会等整条回答校验完再发送。画图实验通过 Pi 直接接收增量文本。
+接口实现了 Chat Completions 的常用子集，仅适合可信的本机单用户环境。每段上下文可传一张内联 PNG 或 JPEG，支持工具调用和 JSON Schema。结构化输出采用生成后校验，失败时最多再纠正一次。需要校验的回答仍会缓冲。[v15 引擎](v15/README.zh-CN.md)在关闭思考的普通文本聊天中实时推送文字。画图实验通过 Pi 直接接收增量文本。
 
 可参考[图片输入](v13/probes.mjs)、[结构化抽取](v13/extract.mjs)、[前缀缓存](v13/cache.mjs)和[工具调用](v13/pi.mjs)。
 

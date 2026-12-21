@@ -77,10 +77,21 @@ struct QSA {
   index.dense(s[p+"index_qk_proj.weight"]);
   qnorm=values(s[p+"q_layernorm.weight"]);knorm=values(s[p+"k_layernorm.weight"]);
   check(index.n==2048&&index.m==640&&qnorm.size()==128&&knorm.size()==128,"indexer shape");
+#ifdef LAMQ_V15
+  // A short conversation never reads future groups. Reserve address space
+  // for the same context limit, touching pages only as groups are formed.
+  compressed.reserve(size_t(cap/4)*128);
+#else
   compressed.resize(size_t(cap/4)*128);
+#endif
  }
  void ingest(int start,Vec& projected,const Vec& rot){
   const int t=projected.size()/640;
+#ifdef LAMQ_V15
+  const size_t rows=size_t((start+t)/4)*128;
+  check(rows<=compressed.capacity(),"QSA capacity");
+  if(rows>compressed.size())compressed.resize(rows);
+#endif
   check(projected.size()==size_t(t)*640&&rot.size()==size_t(t)*64&&size_t((start+t)/4)*128<=compressed.size(),"QSA shape");
   for(int i=0;i<t;i++){
    int pos=start+i,r=pos&7;

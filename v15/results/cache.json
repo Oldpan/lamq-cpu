@@ -1,0 +1,92 @@
+[
+  {
+    "session": "A",
+    "input": 33,
+    "cached": 0,
+    "output": 6,
+    "text": "1，2，3，",
+    "ended": 0,
+    "peak_GiB": 2.92315673828125
+  },
+  {
+    "session": "B",
+    "input": 33,
+    "cached": 0,
+    "output": 6,
+    "text": "1，2，3，",
+    "ended": 0,
+    "peak_GiB": 3.0092430114746094
+  },
+  {
+    "session": "A",
+    "input": 53,
+    "cached": 38,
+    "output": 6,
+    "text": "4，5，6，",
+    "ended": 0,
+    "peak_GiB": 3.0217056274414062
+  },
+  {
+    "session": "C",
+    "input": 27,
+    "cached": 0,
+    "output": 2,
+    "text": "好。",
+    "ended": 0,
+    "peak_GiB": 3.0217056274414062
+  },
+  {
+    "session": "B",
+    "input": 53,
+    "cached": 0,
+    "output": 6,
+    "text": "4，5，6，",
+    "ended": 0,
+    "peak_GiB": 3.08526611328125
+  },
+  {
+    "session": "B",
+    "input": 53,
+    "cached": 53,
+    "output": 6,
+    "text": "4，5，6，",
+    "ended": 0,
+    "peak_GiB": 3.08526611328125
+  },
+  {
+    "session": "B",
+    "input": 68,
+    "cached": 53,
+    "output": 2,
+    "text": "八",
+    "ended": 1,
+    "peak_GiB": 3.08526611328125
+  },
+  {
+    "session": "B",
+    "input": 68,
+    "cached": 0,
+    "output": 2,
+    "text": "八",
+    "ended": 1,
+    "peak_GiB": 3.0907135009765625
+  },
+  {
+    "session": "B",
+    "input": 33,
+    "cached": 0,
+    "output": 2,
+    "text": "北京",
+    "ended": 1,
+    "peak_GiB": 3.0907135009765625
+  },
+  {
+    "session": "B",
+    "input": 33,
+    "cached": 0,
+    "output": 2,
+    "text": "东京",
+    "ended": 1,
+    "peak_GiB": 3.0907135009765625
+  }
+]

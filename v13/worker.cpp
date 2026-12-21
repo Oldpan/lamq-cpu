@@ -39,6 +39,9 @@ struct Prefix {
   layers[40].apply(d.l,d.pos);m.hidden=hidden;
  }
 };
+#ifdef LAMQ_V15
+#include "../v15/sessions.hpp"
+#endif
 string unhex(string const&s){
  check(s.size()%2==0,"invalid input");string t;
  auto digit=[](char c){if(c>='0'&&c<='9')return c-'0';check(c>='a'&&c<='f',"bad hex");return c-'a'+10;};
@@ -68,10 +71,18 @@ int main()try{
  context_cap=65536;Tokenizer tok;
  for(auto &it:tok.added)tok.words[it.second]=it.first;
  Model m(tg);Draft d(m);Prefix saved,blank;
+#ifdef LAMQ_V15
+ Sessions sessions;
+#endif
  cout<<"READY"<<endl;string s;
  while(getline(cin,s)){
   double begin=now();istringstream in(s);int limit,seed,hide,mode,bound;string buf;
-  if(s=="RESET"){saved=Prefix{};cout<<"RESET"<<endl;continue;}
+  if(s=="RESET"){
+#ifdef LAMQ_V15
+   sessions.clear();
+#endif
+   saved=Prefix{};cout<<"RESET"<<endl;continue;
+  }
   check(bool(in>>limit>>seed>>hide>>mode>>bound>>buf),"invalid request");
   int h=0,w=0;in>>h>>w;
   check(h>=0&&w>=0&&h<=64&&w<=64&&h*w<=1024,"invalid frame dimensions");
@@ -93,15 +104,30 @@ int main()try{
   }
   // 0 baseline, 1 pinned prefix, 2 previous prompt + extend,
   // 3 cache read-only on hit, otherwise establish the given boundary.
+#ifdef LAMQ_V15
+  // 4 chat: committed output first, prefill fallback if the history changed.
+  string session;in>>session;
+  if(session.size()>64){cout<<"E session"<<endl;continue;}
+  sessions.select(session,m,d,saved);
+  const bool chat=mode==4&&!bound&&!hide&&!h&&!w;
+  if(mode==4)mode=2;
+  const bool resume=chat&&sessions.matches(ids);
+  sessions.live.clear();
+#endif
   bool hit=mode&&saved.matches(ids)&&(!cut||saved.ids.size()==size_t(cut));
   // A nonterminal prefix has no output projection. Recompute if it
   // subsequently becomes the entire request and needs standalone logits.
   if(hit&&((saved.frame.begin>=0)||(m.frame.begin>=0&&m.frame.begin<int(saved.ids.size())))&&!saved.frame.same(m.frame))hit=false;
   if(hit&&n==int(saved.ids.size())&&saved.logits.empty())hit=false;
   if(!hit)saved=Prefix{};
-  const int reused=hit?saved.ids.size():0;
   met.reset();tiled=false;verifying=false;
+#ifdef LAMQ_V15
+  if(resume){
+   check(m.pos==d.pos+1&&m.pos<n,"invalid live offset");
+  }else
+#endif
   (hit?saved:blank).restore(m,d);
+  const int reused=m.pos;
   int end1=cut?cut:n;Vec first;
   if(m.pos==n){first=saved.logits;check(!first.empty(),"empty saved scores");}
   auto prefill=[&](int end){
@@ -136,6 +162,9 @@ int main()try{
    }
 #endif
    int id=choose(z,row,seed,rng);count++;
+#ifdef LAMQ_V15
+   if(chat)ids.push_back(id);
+#endif
    if(count==1)ttft=now()-begin;
    if(count==1||count%128==0)cout<<"P "<<count<<" "<<now()-begin<<endl;
    if(hide){if(id==248069)hide=0;else if(!is_end(id))thought++;}
@@ -164,6 +193,10 @@ int main()try{
     Vec h(m.hidden.end()-8192,m.hidden.end());
     for(int j=0;j<budget;j++){int t=d.predict(inputs.back(),h);inputs.push_back(t);if(is_end(t))break;}
    }
+#ifdef LAMQ_V15
+   // The final non-speculative step still needs a draft KV row for reuse.
+   if(chat&&!budget)d.sync(inputs,m.hidden.data()+m.hidden.size()-8192);
+#endif
    Vec z=m.forward(inputs,inputs.size()>1);
    int k=inputs.size()-1,ok=0;
    for(int j=0;j<=k;j++){
@@ -172,13 +205,25 @@ int main()try{
    }
    if(k){
     m.commit(inputs,ok+1);d.truncate(base+1);
-    if(ok&&count<limit&&!is_end(pending))d.sync(IDs(inputs.begin()+1,inputs.begin()+ok+1),m.hidden.data());
+    bool syncNext=count<limit&&!is_end(pending);
+#ifdef LAMQ_V15
+    syncNext|=chat;
+#endif
+    if(ok&&syncNext)d.sync(IDs(inputs.begin()+1,inputs.begin()+ok+1),m.hidden.data());
    }
 #ifdef LAMQ_V14
    policy.observe(ok,k);
 #endif
    offers+=k;accepted+=ok;
   }
+#ifdef LAMQ_V15
+  if(chat){
+   // Typically one emitted token is still pending. An accepted EOS can
+   // already be in KV. Only advertise rows actually committed by target.
+   check(m.pos==d.pos+1&&m.pos>=n&&size_t(m.pos)<=ids.size(),"chat position");
+   ids.resize(m.pos);sessions.live=move(ids);
+  }
+#endif
   auto elapsed=now()-begin;
 #ifdef LAMQ_V14
   if(profile){
