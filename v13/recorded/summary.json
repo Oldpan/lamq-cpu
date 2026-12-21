@@ -1,0 +1,97 @@
+[
+  {
+    "mode": "off",
+    "title": "Off",
+    "draftS": 594.0525720019999,
+    "reviewS": 208.83448180500002,
+    "total": 802.8870538069999,
+    "totalLabel": "13 分 22 秒",
+    "tps": 5.99,
+    "output": 3804,
+    "thought": 0,
+    "changed": 0.5516666666666666,
+    "peak": 3.382843017578125,
+    "observation": "鹈鹕身体过大且位置偏高，腿部与踏板接触关系不自然，整体骑车姿势缺乏协调感。",
+    "lines": [
+      63,
+      65,
+      101,
+      106
+    ],
+    "vision": {
+      "tokens": 192,
+      "seconds": 4.22449,
+      "rssMiB": 200.102,
+      "W": 512,
+      "H": 384,
+      "png_sha256": "6e1957d6fff90e1b056bd1526a7d3601d82b85c6cb09ad112f76c361a060f715",
+      "rgb_sha256": "a8671bf9b1eba150fe1d9e9302aab55ca6e51ac9179c8d86e6221a35865270e3",
+      "embedding_sha256": "74993a02142a6a260b2f06fcca20b44baabf8d5b1842123b75202a57045b13ee",
+      "full_s": 4.362338472
+    },
+    "attempts": 1
+  },
+  {
+    "mode": "high",
+    "title": "High",
+    "draftS": 576.0172383640001,
+    "reviewS": 727.8705082449999,
+    "total": 1303.887746609,
+    "totalLabel": "21 分 43 秒",
+    "tps": 5.86,
+    "output": 7051,
+    "thought": 4716,
+    "changed": 2.1934444444444443,
+    "peak": 3.527538299560547,
+    "observation": "鹈鹕的头与身体完全分离悬空，没有脖子连接，看起来像散落的零件，破坏了主体轮廓。",
+    "lines": [
+      70,
+      73,
+      74,
+      77,
+      78,
+      81
+    ],
+    "vision": {
+      "tokens": 160,
+      "seconds": 3.20395,
+      "rssMiB": 197.445,
+      "W": 512,
+      "H": 320,
+      "png_sha256": "01bf503f93aee601c1d7c983f0fe8a020573837ba6ec8396658a499db81d713d",
+      "rgb_sha256": "b15f23dd587067cae4dfdb9c5bff9473a3a57664d96837328e292ce6c9bcb4bc",
+      "embedding_sha256": "c3e64584576da4116235ed22b844f86300341536026fcd90670abeada9398ace",
+      "full_s": 3.534248978
+    },
+    "attempts": 1
+  },
+  {
+    "mode": "xhigh",
+    "title": "xHigh",
+    "draftS": 2301.8767914339996,
+    "reviewS": 6284.825401619,
+    "total": 8586.702193052999,
+    "totalLabel": "143 分 06 秒",
+    "tps": 4.8,
+    "output": 40514,
+    "thought": 37183,
+    "changed": 0.25666666666666665,
+    "peak": 4.575763702392578,
+    "observation": "翅膀尖端只是轻触车把末端，没有包住握把，看不出「握着车把骑车」的接触关系。",
+    "lines": [
+      124
+    ],
+    "vision": {
+      "tokens": 160,
+      "seconds": 3.04635,
+      "rssMiB": 197.441,
+      "W": 512,
+      "H": 320,
+      "png_sha256": "0cc9b27eb0acad284d46c670e8249d6818942f6263e8a322b74c2cf132c95667",
+      "rgb_sha256": "e933738f0cbe065acb3f298abfab48eae2d66ef69f9be2bd745d95e52d2f232d",
+      "embedding_sha256": "4a067fb3e68f1c6271dfb6c7c10d56afe245ec8965d4465d511a3951b37ef014",
+      "full_s": 3.145685997
+    },
+    "attempts": 1
+  }
+]

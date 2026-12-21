@@ -1,0 +1,55 @@
+{
+  "id": "chatcmpl-1be349f7-03a7-49db-904a-e6635524ed3c",
+  "model": "lamq-stock",
+  "object": "chat.completion",
+  "created": 1797779338,
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": " blue square"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 108,
+    "completion_tokens": 3,
+    "total_tokens": 111,
+    "prompt_tokens_details": {
+      "cached_tokens": 108
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "attempts": [
+    {
+      "input": 108,
+      "cached": 108,
+      "output": 3,
+      "thought": 0,
+      "ttft": 0.016007485,
+      "visible": 0.016963159999999335,
+      "wall": 0.425784167,
+      "rssGiB": 3.1343955993652344,
+      "ok": 2,
+      "total": 2,
+      "ended": 1,
+      "pinned": 108,
+      "tps": 4.880707194559206,
+      "vision": {
+        "tokens": 64,
+        "seconds": 0.98813,
+        "rssMiB": 207.449,
+        "W": 256,
+        "H": 256,
+        "png_sha256": "194465a9ab2c1a94247415d1b1571ca48d70bedc99e8ab85e6e38295f47fc1ee",
+        "rgb_sha256": "4a1a686905147ced0a0706709e4c9e0e7604dc05c189f47222e21d0680234bcf",
+        "embedding_sha256": "ca85ae1b065f61ec2b1631e1e316ce3ba7359a4395c4ad05ced7c2ee46fc2457",
+        "full_s": 1.0444617949999992
+      }
+    }
+  ]
+}

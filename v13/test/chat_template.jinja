@@ -1,0 +1,3 @@
+{# Test fixture only. No inference. The real worker uses the pinned checkpoint template. #}
+{% for m in messages %}{{ m.role }} {{ m.content }}
+{% endfor %}

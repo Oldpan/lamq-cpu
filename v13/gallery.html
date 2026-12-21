@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鹈鹕骑自行车 · Qwen4 + Pi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202438;background:#f4f5fb;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(97%,1650px);margin:auto;padding:32px 21px}
+header,.top,.labels,.tabs,footer,.stats{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:13px;letter-spacing:.11em;font-weight:700;color:#5944cb}.brand b{border-radius:8px;padding:5px 10px;display:inline-block;background:#5843d8;color:white;margin-right:8px}h1{font-size:clamp(24px,3vw,42px);margin:12px 0 6px;line-height:1.22;letter-spacing:-.03em}p{margin:0;color:#565d71;font-size:15px;line-height:1.65}
+.tabs{background:#e4e6f1;border-radius:13px;padding:5px;gap:0}button,a{font:inherit;cursor:pointer;border:0;text-decoration:none;color:#493cac}button{background:none;border-radius:9px;font-size:14px;font-weight:600;padding:10px 17px;color:#5b6080}button.on{background:white;color:#4933ce;box-shadow:0 1px 4px #2427501a}
+#grid{margin:25px 0 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}article{min-width:0;border:1px solid #dedfeb;background:white;border-radius:21px;padding:18px;box-shadow:0 4px 14px #28215704}
+.top strong{font-size:24px;letter-spacing:-.03em}.top{margin:0 0 12px}.top span{font-size:14px;color:#666e82;font-weight:500}.dot{display:inline-block;width:.47em;height:.47em;border-radius:50%;background:var(--key);margin-right:9px;vertical-align:middle}
+.labels{margin:13px 0 7px;font-size:13px;font-weight:650;color:#585e78}.labels a{font-size:12px;font-weight:500}figure{margin:0}figure img{aspect-ratio:4/3;object-fit:contain;width:100%;display:block;background:#f6f8fb;border-radius:10px;cursor:zoom-in}article hr{margin:18px 0 12px;border:0;border-top:1px solid #e7e8ef}
+.stats{padding-bottom:12px}.stats b{font-size:19px;line-height:1.5;display:block}.stats small{display:block;color:#646d88;font-size:12px}details{border-top:1px solid #ededf4;padding:12px 0 0;color:#454968;font-size:14px}summary{cursor:pointer;font-weight:600}details p{font-size:14px;margin:10px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f6fb;font-size:12px;padding:11px;line-height:1.55}
+footer{color:#697085;font-size:13px;line-height:1.6;align-items:flex-start;flex-wrap:wrap}dialog{padding:0;border:0;background:transparent;max-width:94vw;max-height:94vh}dialog::backdrop{background:#101226dd}dialog img{max-height:91vh;max-width:93vw;display:block;cursor:zoom-out}
+body.diff .source{display:none}body.diff .labels .download{display:none}body.diff .stats{display:flex}
+@media(max-width:850px){main{width:100%;padding:20px 14px}header{align-items:flex-start;flex-direction:column;gap:14px}#grid{grid-template-columns:1fr;margin-top:15px}article{padding:15px}.tabs{align-self:stretch}.tabs button{flex:1}h1{font-size:29px}.top strong{font-size:23px}.brand{font-size:12px}}
+@media print{body{background:#fff}.tabs,details,footer a,.labels a{display:none}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body><main><header><div><div class="brand"><b>π</b>PI HARNESS　/　QWEN4-35B-A3B</div><h1>鹈鹕骑自行车 · 三档思考对照</h1><p>同一句提示词，先写 SVG，再让模型看自己的渲染图并修改一次。</p></div><div class="tabs"><button class="on" aria-pressed="true">初稿与终稿</button><button aria-pressed="false">查看变化区域</button></div></header>
+<section id="grid"></section><footer><div>LAMQ 3.5 GB Stock　·　2.5 bpw 视觉塔　·　AMD EPYC 9V74 / 9 vCPU　·　纯 CPU</div><div id="hint">点击图片放大。总耗时含两轮推理与看图，速度仅统计生成阶段。</div></footer></main>
+<dialog><img alt="放大预览"></dialog>
+<script>
+const data=/*PAYLOAD*/[],grid=document.querySelector('#grid'),zoom=document.querySelector('dialog');
+const fmt=t=>Math.round(t).toLocaleString('en-US');
+data.forEach((r,i)=>{
+ const el=document.createElement('article');el.style.setProperty('--key',['#299687','#6553d7','#db662e'][i]);
+ el.innerHTML='<div class="top"><strong><i class="dot"></i>'+r.title+'</strong><span>'+r.totalLabel+'</span></div>';
+ for(let n=0;n<2;n++){
+  let f=document.createElement('figure');f.className=n?'revision':'source';
+  f.innerHTML='<div class="labels"><span>'+(n?'看图修改后':'初稿')+'</span><a class="download" download="'+r.mode+'-'+(n?'final':'draft')+'.svg" href="data:image/svg+xml;base64,'+r.svg[n]+'">下载 SVG ↓</a></div><img alt="'+r.title+(n?' 终稿':' 初稿')+'" src="data:image/png;base64,'+r.png[n]+'">';
+  const img=f.querySelector('img');img.onclick=()=>{zoom.querySelector('img').src=img.src;zoom.showModal()};
+  el.append(f);
+ }
+ const box=document.createElement('div');
+ box.innerHTML='<hr><div class="stats"><div><b>'+r.tps.toFixed(2)+'</b><small>decode tok/s</small></div><div><b>'+fmt(r.output)+'</b><small>生成 token</small></div><div><b>'+r.vision.tokens+'</b><small>视觉 token</small></div></div><details><summary>模型改了哪些地方</summary><p></p><p></p><pre></pre></details>';
+ box.querySelectorAll('p')[0].textContent='模型的观察　'+r.observation;
+ box.querySelectorAll('p')[1].textContent='初稿 '+r.draftS.toFixed(1)+' 秒，回看与修改 '+r.reviewS.toFixed(1)+' 秒。'+(r.attempts>1?'包含 '+r.attempts+' 次编辑请求。':'')+'修改原稿第 '+r.lines.join('、')+' 行。';
+ box.querySelector('pre').textContent=r.patch;el.append(box);grid.append(el);
+});
+zoom.onclick=()=>zoom.close();
+const buttons=[...document.querySelectorAll('button')];
+buttons.forEach((b,k)=>b.onclick=()=>{
+ document.body.classList.toggle('diff',!!k);buttons.forEach((other,j)=>{other.classList.toggle('on',j===k);other.setAttribute('aria-pressed',String(j===k))});
+ document.querySelectorAll('article').forEach((el,i)=>{const r=data[i];el.querySelector('.revision img').src='data:image/png;base64,'+r.png[k?2:1];el.querySelector('.revision .labels span').textContent=k?'像素变化 '+r.changed.toFixed(2)+'%':'看图修改后'});
+ document.getElementById('hint').textContent=k?'红色表示任一 RGB 通道相差超过 8 的像素。面积大小不代表绘图质量。':'点击图片放大。总耗时含两轮推理与看图，速度仅统计生成阶段。'
+});
+</script></body></html>

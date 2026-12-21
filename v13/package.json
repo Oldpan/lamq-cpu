@@ -1,0 +1,28 @@
+{
+  "name": "lamq-stock-vision-v13",
+  "version": "1.0.0",
+  "description": "Local Qwen4 Stock + 2.5 bpw ViT, Pi Agent and SVG comparison harness",
+  "scripts": {
+    "start": "node adapter.mjs",
+    "test": "WEIGHTS=./test node tests.mjs && WEIGHTS=./test node pi.mjs --mock",
+    "test:vision": "mkdir -p results && node probes.mjs",
+    "pelicans": "bash run.sh",
+    "film": "node film.mjs",
+    "demo": "node page.mjs recorded",
+    "audit": "node audit.mjs recorded",
+    "test:pi": "mkdir -p results && node pi.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@huggingface/jinja": "^0.5.13",
+    "@mariozechner/pi-agent-core": "^0.73.1",
+    "@mariozechner/pi-ai": "^0.73.1",
+    "@napi-rs/canvas": "0.1.100",
+    "@resvg/resvg-js": "^2.6.2",
+    "ajv": "^8.20.0",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "private": true
+}

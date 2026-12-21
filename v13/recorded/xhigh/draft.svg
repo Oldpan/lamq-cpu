@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bde7ff"/>
+      <stop offset="100%" stop-color="#eef8ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="705" cy="75" r="38" fill="#ffd54d"/>
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="130" cy="70" rx="58" ry="26"/>
+    <ellipse cx="185" cy="58" rx="38" ry="22"/>
+    <ellipse cx="600" cy="140" rx="46" ry="20"/>
+  </g>
+  <rect x="0" y="450" width="800" height="50" fill="#9fd39a"/>
+  <line x1="0" y1="450" x2="800" y2="450" stroke="#6fae6a" stroke-width="4"/>
+
+  <!-- 速度线 -->
+  <g stroke="#9fc7e0" stroke-width="6" stroke-linecap="round">
+    <line x1="40"  y1="300" x2="130" y2="300"/>
+    <line x1="60"  y1="330" x2="150" y2="330"/>
+    <line x1="30"  y1="360" x2="120" y2="360"/>
+  </g>
+
+  <!-- 车轮 -->
+  <g fill="none" stroke="#2d3748" stroke-width="9">
+    <circle cx="250" cy="380" r="70"/>
+    <circle cx="550" cy="380" r="70"/>
+  </g>
+  <g stroke="#8a97a8" stroke-width="2.5">
+    <line x1="320"   y1="380"   x2="180"   y2="380"/>
+    <line x1="250"   y1="450"   x2="250"   y2="310"/>
+    <line x1="299.5" y1="429.5" x2="200.5" y2="330.5"/>
+    <line x1="200.5" y1="429.5" x2="299.5" y2="330.5"/>
+    <line x1="620"   y1="380"   x2="480"   y2="380"/>
+    <line x1="550"   y1="450"   x2="550"   y2="310"/>
+    <line x1="599.5" y1="429.5" x2="500.5" y2="330.5"/>
+    <line x1="500.5" y1="429.5" x2="599.5" y2="330.5"/>
+  </g>
+  <g fill="#2d3748">
+    <circle cx="250" cy="380" r="11"/>
+    <circle cx="550" cy="380" r="11"/>
+  </g>
+
+  <!-- 车架 -->
+  <g stroke="#d64550" stroke-width="10" stroke-linecap="round" fill="none">
+    <line x1="400" y1="380" x2="342" y2="252"/>
+    <line x1="342" y1="252" x2="528" y2="252"/>
+    <line x1="400" y1="380" x2="528" y2="252"/>
+    <line x1="528" y1="252" x2="550" y2="380"/>
+    <line x1="400" y1="380" x2="250" y2="380"/>
+    <line x1="342" y1="252" x2="250" y2="380"/>
+  </g>
+
+  <!-- 车把 / 车座 -->
+  <path d="M528 252 L528 224 C528 206 508 200 490 212"
+        fill="none" stroke="#2d3748" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="342" cy="246" rx="34" ry="10" fill="#2d3748"/>
+
+  <!-- 链条与曲柄 -->
+  <g fill="none" stroke="#4a5568" stroke-width="4">
+    <circle cx="400" cy="380" r="22"/>
+    <circle cx="250" cy="380" r="13"/>
+  </g>
+  <g stroke="#4a5568" stroke-width="3">
+    <line x1="400" y1="358" x2="250" y2="367"/>
+    <line x1="400" y1="402" x2="250" y2="393"/>
+  </g>
+  <g stroke="#2d3748" stroke-width="8" stroke-linecap="round">
+    <line x1="400" y1="380" x2="438" y2="382"/>
+    <line x1="400" y1="380" x2="362" y2="378"/>
+  </g>
+  <g fill="#2d3748">
+    <rect x="424" y="376" width="28" height="10" rx="3"/>
+    <rect x="348" y="372" width="28" height="10" rx="3"/>
+  </g>
+
+  <!-- 远侧腿（在身体后面） -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M322 230 L340 300 L362 378" stroke="#4a5568" stroke-width="17"/>
+    <path d="M322 230 L340 300 L362 378" stroke="#d98b2b" stroke-width="11"/>
+  </g>
+  <path d="M352 370 L382 380 L352 392 Z" fill="#d98b2b" stroke="#4a5568" stroke-width="3"/>
+
+  <!-- 尾巴 -->
+  <path d="M275 192 L226 208 L240 172 Z" fill="#ffffff" stroke="#4a5568" stroke-width="4"
+        stroke-linejoin="round"/>
+
+  <!-- 脖子（深色描边 + 白色填充） -->
+  <line x1="365" y1="152" x2="425" y2="110" stroke="#4a5568" stroke-width="44" stroke-linecap="round"/>
+  <line x1="365" y1="152" x2="425" y2="110" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+
+  <!-- 身体 -->
+  <ellipse cx="330" cy="188" rx="66" ry="52" fill="#4a5568"/>
+  <ellipse cx="330" cy="188" rx="62" ry="48" fill="#ffffff"/>
+
+  <!-- 头 -->
+  <circle cx="430" cy="105" r="33" fill="#4a5568"/>
+  <circle cx="430" cy="105" r="29" fill="#ffffff"/>
+
+  <!-- 大嘴与喉囊 -->
+  <path d="M452 112 Q505 178 578 126 Z" fill="#ffd08a" stroke="#4a5568" stroke-width="3.5"
+        stroke-linejoin="round"/>
+  <path d="M450 86 Q522 96 584 122 L578 130 Q516 110 450 108 Z"
+        fill="#f0a03c" stroke="#4a5568" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 眼睛 + 骑行帽 -->
+  <circle cx="440" cy="96" r="6.5" fill="#2d3748"/>
+  <circle cx="442.5" cy="93.5" r="2" fill="#ffffff"/>
+  <path d="M404 96 Q430 58 458 96 Z" fill="#2b6cb0" stroke="#1e4e8c" stroke-width="3"
+        stroke-linejoin="round"/>
+
+  <!-- 近侧腿 -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M342 234 L398 302 L438 382" stroke="#4a5568" stroke-width="19"/>
+    <path d="M342 234 L398 302 L438 382" stroke="#f0a03c" stroke-width="13"/>
+  </g>
+  <path d="M428 372 L460 384 L428 396 Z" fill="#f0a03c" stroke="#4a5568" stroke-width="3"
+        stroke-linejoin="round"/>
+
+  <!-- 翅膀握车把 -->
+  <path d="M375 158 C415 150 462 172 492 208 C486 224 470 226 458 216
+           C434 194 404 184 372 188 Z"
+        fill="#ffffff" stroke="#4a5568" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#c3ccd6" stroke-width="2.5" fill="none">
+    <path d="M390 172 C420 172 450 188 470 206"/>
+    <path d="M385 182 C412 182 438 194 456 210"/>
+  </g>
+</svg>

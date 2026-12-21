@@ -1,0 +1,49 @@
+{
+  "mode": "off",
+  "prompt": "使用 svg 画一个鹈鹕骑自行车",
+  "renderer": "resvg",
+  "width": 512,
+  "draft_sha256": "941c2dd5623d57e75a3703a3c32adb9f3cf5c356c7e832b566fa102c81604db7",
+  "vision": {
+    "tokens": 192,
+    "seconds": 4.22449,
+    "rssMiB": 200.102,
+    "W": 512,
+    "H": 384,
+    "png_sha256": "6e1957d6fff90e1b056bd1526a7d3601d82b85c6cb09ad112f76c361a060f715",
+    "rgb_sha256": "a8671bf9b1eba150fe1d9e9302aab55ca6e51ac9179c8d86e6221a35865270e3",
+    "embedding_sha256": "74993a02142a6a260b2f06fcca20b44baabf8d5b1842123b75202a57045b13ee",
+    "full_s": 4.362338472
+  },
+  "attempts": [
+    {
+      "input": 4463,
+      "cached": 0,
+      "output": 241,
+      "thought": 0,
+      "ttft": 158.7463318,
+      "visible": 158.750038004,
+      "wall": 204.1840458,
+      "rssGiB": 3.382843017578125,
+      "ok": 153,
+      "total": 174,
+      "ended": 1,
+      "pinned": 4456,
+      "tps": 5.2819558660015336
+    }
+  ],
+  "patch": {
+    "observation": "鹈鹕身体过大且位置偏高，腿部与踏板接触关系不自然，整体骑车姿势缺乏协调感。",
+    "changes": "63|<ellipse cx=\"390\" cy=\"270\" rx=\"45\" ry=\"35\" fill=\"#F5F5DC\"/>\n65|<ellipse cx=\"390\" cy=\"280\" rx=\"35\" ry=\"25\" fill=\"#FFF8DC\" opacity=\"0.6\"/>\n101|<path d=\"M380,300 Q375,330 365,345\" fill=\"none\" stroke=\"#F4A460\" stroke-width=\"6\"/>\n106|<path d=\"M400,300 Q405,340 395,385\" fill=\"none\" stroke=\"#F4A460\" stroke-width=\"6\"/>",
+    "lines": [
+      63,
+      65,
+      101,
+      106
+    ],
+    "tool": "edit_svg",
+    "svg_sha256": "693052b1432290f15ec0631ca39aa5bdf3121121cf463b537707450bbf0b1899",
+    "image_sha256": "f565e0451227e87244e8df64b545da21114eb6254791db78fa80f31e714972d1"
+  },
+  "elapsed": 208.83448180500002
+}

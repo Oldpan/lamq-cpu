@@ -1,0 +1,46 @@
+{
+  "mode": "xhigh",
+  "prompt": "使用 svg 画一个鹈鹕骑自行车",
+  "renderer": "resvg",
+  "width": 512,
+  "draft_sha256": "51c4ab43f6ec2c0959fab9ea4fa3b47fec669d3c38a317de6222066ff4f1f963",
+  "vision": {
+    "tokens": 160,
+    "seconds": 3.04635,
+    "rssMiB": 197.441,
+    "W": 512,
+    "H": 320,
+    "png_sha256": "0cc9b27eb0acad284d46c670e8249d6818942f6263e8a322b74c2cf132c95667",
+    "rgb_sha256": "e933738f0cbe065acb3f298abfab48eae2d66ef69f9be2bd745d95e52d2f232d",
+    "embedding_sha256": "4a067fb3e68f1c6271dfb6c7c10d56afe245ec8965d4465d511a3951b37ef014",
+    "full_s": 3.145685997
+  },
+  "attempts": [
+    {
+      "input": 3821,
+      "cached": 0,
+      "output": 27237,
+      "thought": 27040,
+      "ttft": 131.6789375,
+      "visible": 6241.0949116209995,
+      "wall": 6281.163804,
+      "rssGiB": 4.575763702392578,
+      "ok": 17210,
+      "total": 20053,
+      "ended": 1,
+      "pinned": 3815,
+      "tps": 4.4289888651277325
+    }
+  ],
+  "patch": {
+    "observation": "翅膀尖端只是轻触车把末端，没有包住握把，看不出「握着车把骑车」的接触关系。",
+    "changes": "124| <path d=\"M375 158 C415 150 462 172 496 204 C504 212 500 226 488 228 C476 230 466 222 458 216",
+    "lines": [
+      124
+    ],
+    "tool": "edit_svg",
+    "svg_sha256": "031aab475ccbfe07f502a9b8b6f85a07357b78eff382218cf56c8df1695753ba",
+    "image_sha256": "d897a3bbcb03c5a70fff348cd80608d961d4cacc5c03a7c0a86802ba5dfbc6d7"
+  },
+  "elapsed": 6284.825401619
+}

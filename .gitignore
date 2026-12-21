@@ -1,0 +1,37 @@
+# Checkpoints and generated state
+/weights/
+/weights-*/
+/models/
+/.cache/
+*.safetensors
+*.gguf
+*.bin
+*.partial
+*.part
+*.pt
+*.pth
+*.onnx
+*.ckpt
+# Local credentials and logs
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.log
+.DS_Store
+# Local builds and dependencies
+node_modules/
+*.o
+*.so
+*.tmp
+*.new
+/v11/lamq
+/v11/text
+/v11/budget
+/v11/compare
+/v13/vit
+/v13/worker
+# Inference goes into results, the reference data stays in recorded.
+/v13/results/
+/v13/recorded/LAMQ-v13-Pelicans.*

@@ -1,0 +1,82 @@
+<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="800" height="500" fill="#e8f4f8"/>
+  <rect y="450" width="800" height="50" fill="#c9a86a"/>
+
+  <!-- 速度线 -->
+  <g stroke="#aaa" stroke-width="4" stroke-linecap="round">
+    <line x1="60" y1="150" x2="140" y2="150"/>
+    <line x1="40" y1="200" x2="130" y2="200"/>
+    <line x1="70" y1="250" x2="150" y2="250"/>
+  </g>
+
+  <!-- 车轮 -->
+  <circle cx="250" cy="380" r="70" fill="none" stroke="#333" stroke-width="6"/>
+  <circle cx="550" cy="380" r="70" fill="none" stroke="#333" stroke-width="6"/>
+  <g stroke="#888" stroke-width="2">
+    <!-- 后轮辐条 -->
+    <line x1="180" y1="380" x2="320" y2="380"/>
+    <line x1="250" y1="310" x2="250" y2="450"/>
+    <line x1="200.5" y1="330.5" x2="299.5" y2="429.5"/>
+    <line x1="299.5" y1="330.5" x2="200.5" y2="429.5"/>
+    <!-- 前轮辐条 -->
+    <line x1="480" y1="380" x2="620" y2="380"/>
+    <line x1="550" y1="310" x2="550" y2="450"/>
+    <line x1="500.5" y1="330.5" x2="599.5" y2="429.5"/>
+    <line x1="599.5" y1="330.5" x2="500.5" y2="429.5"/>
+  </g>
+  <circle cx="250" cy="380" r="8" fill="#333"/>
+  <circle cx="550" cy="380" r="8" fill="#333"/>
+
+  <!-- 车架 -->
+  <g stroke="#c0392b" stroke-width="8" stroke-linecap="round" fill="none">
+    <line x1="250" y1="380" x2="380" y2="380"/>   <!-- 后下叉 -->
+    <line x1="250" y1="380" x2="300" y2="250"/>   <!-- 后上叉 -->
+    <line x1="300" y1="250" x2="380" y2="380"/>   <!-- 座管 -->
+    <line x1="380" y1="380" x2="520" y2="250"/>   <!-- 下管 -->
+    <line x1="300" y1="250" x2="520" y2="250"/>   <!-- 上管 -->
+    <line x1="520" y1="250" x2="550" y2="380"/>   <!-- 前叉 -->
+  </g>
+
+  <!-- 车把和车座 -->
+  <path d="M 520 250 Q 540 230 530 215" stroke="#333" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <ellipse cx="300" cy="243" rx="28" ry="9" fill="#333"/>
+
+  <!-- 曲柄和脚踏 -->
+  <circle cx="380" cy="380" r="14" fill="none" stroke="#555" stroke-width="4"/>
+  <g stroke="#555" stroke-width="6" stroke-linecap="round">
+    <line x1="380" y1="380" x2="400" y2="355"/>
+    <line x1="380" y1="380" x2="360" y2="405"/>
+  </g>
+  <rect x="388" y="349" width="26" height="10" rx="3" fill="#222"/>
+  <rect x="348" y="399" width="26" height="10" rx="3" fill="#222"/>
+
+  <!-- 鹈鹕 -->
+  <!-- 腿（踩踏板） -->
+  <g stroke="#e67e22" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M 305 225 Q 340 280 398 352"/>
+    <path d="M 295 230 Q 320 320 358 402"/>
+  </g>
+
+  <!-- 身体 -->
+  <ellipse cx="285" cy="180" rx="65" ry="52" fill="#fdfdfd" stroke="#bbb" stroke-width="3"/>
+  <!-- 尾巴 -->
+  <path d="M 225 175 L 185 160 L 195 190 Z" fill="#ddd" stroke="#bbb" stroke-width="2"/>
+
+  <!-- 翅膀（伸向车把） -->
+  <path d="M 320 160 Q 420 190 525 225 Q 430 230 330 200 Z" fill="#e0e0e0" stroke="#bbb" stroke-width="3"/>
+
+  <!-- 头 -->
+<circle cx="338" cy="128" r="32" fill="#fdfdfd" stroke="#bbb" stroke-width="3"/>
+
+  <!-- 标志性的大嘴和喉囊 -->
+<path d="M 366 116 L 478 130 L 366 130 Z" fill="#e67e22" stroke="#d35400" stroke-width="2"/>
+<path d="M 366 132 Q 423 183 478 132" fill="#f5b041" stroke="#d35400" stroke-width="2"/>
+
+  <!-- 眼睛 -->
+<circle cx="346" cy="120" r="5" fill="#222"/>
+<circle cx="348" cy="118" r="1.5" fill="#fff"/>
+
+  <!-- 头顶羽毛 -->
+<path d="M 323 98 Q 318 83 328 78 M 333 96 Q 333 80 343 76" stroke="#bbb" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
