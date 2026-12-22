@@ -87,6 +87,9 @@ template<int K> inline void rows(const Packed<K>& f,const float *x,float *y,cons
 template<int K> void vec(const float* x,float* y,const B* data,const _Float16* sc,const float* lut,int m,int n){
  Packed<K> f;f.init(lut);
  int chunk=std::max(8,(((m+23)/24)+7)&~7);
+#ifdef LAMQ_V16
+ if(m>=2048)chunk=std::max(8,(((m+79)/80)+7)&~7);
+#endif
  work::launch((m+chunk-1)/chunk,[&](int i){
   rows(f,x,y,data,sc,n,i*chunk,std::min((i+1)*chunk,m));
  });

@@ -13,13 +13,19 @@ constexpr ZenFn* kernels[3][4]={
 };
 #ifdef LAMQ_V14
 #include "../v14/xeon.h"
+#ifdef LAMQ_V16
+#include "../v16/dispatch.h"
+namespace lut_route=host16;
+#else
+namespace lut_route=xeon;
+#endif
 #endif
 static inline void runzen(const Job& z,const float* x,float* y,int m,int n,int lo,int count){
  assert(z.k>=2 && z.k<=4 && z.t>=1 && z.t<=4 && z.sc && n>=64 && n%64==0 && count>0);
  const void* tables[3]={quad,pairtable<3>(),pairtable<4>()};
 #ifdef LAMQ_V14
- if((z.k==2 && xeon::pairs)||xeon::direct_lut(z,n)){
-  xeon::run(z,x,y,m,n,lo,count,false);
+ if((z.k==2 && lut_route::pairs)||lut_route::direct_lut(z,n)){
+  lut_route::run(z,x,y,m,n,lo,count,false);
   return;
  }
 #endif

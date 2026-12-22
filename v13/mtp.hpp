@@ -18,8 +18,14 @@ int max_id(const Vec&v,int r=0){
  return int(z-a);
 }
 bool is_end(int id){return id==248044||id==248046;}
+#ifdef LAMQ_V16
+#include "../v16/propose.hpp"
+#endif
 struct Draft {
  Model& target;
+#ifdef LAMQ_V16
+ ProposalRows proposals{target};
+#endif
  Store steer,luts;
  Layer l;
  Linear fe,fh,down,up;
@@ -93,6 +99,22 @@ struct Draft {
   l.forward(x,{},pos,rot,scratch);++pos;h=move(x);
   Vec z=h;normalize(z,norm.data(),8192);auto a=down(z);activate(a,true,.25f);
   auto b=up(a);activate(b,false);
+#ifdef LAMQ_V16
+#ifdef LAMQ_PROFILE
+  double start=now();
+#endif
+  int best=proposals.best(target,blend(z,b));
+#ifdef LAMQ_PROFILE
+  met.head+=now()-start;
+#endif
+  return best;
+#else
+#ifdef LAMQ_PROFILE
+  double start=now();auto logits=target.project(blend(z,b));met.head+=now()-start;
+  return max_id(logits);
+#else
   return max_id(target.project(blend(z,b)));
+#endif
+#endif
  }
 };

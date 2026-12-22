@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v16 CPU profiling and memory tiers](v16/README.md)** · [中文实测](v16/README.zh-CN.md) · [Reproduce](v16/REPRODUCE.md)
+
+The experimental v16 worker matched v15 on the target logit checks. The best of three cache sizes reached 5.45 tok/s on the AMD VM, behind the 5.66 tok/s v15 baseline. Keep v15 for ordinary chat on this host.
+
 **[v15 multi-turn chat](v15/README.md)** · [中文实测](v15/README.zh-CN.md) · [Ten-turn transcripts](v15/results/)
 
 Set `LAMQ_ENGINE=v15` after building the chat worker for incremental HTTP text, reuse of committed replies and bounded session switching. The v15 comparison used an AMD EPYC VM. The Intel measurements below cover a different workload.

@@ -12,8 +12,19 @@ struct Stage {
  int epoch=0,count=0,active=0,fd=-1;
  atomic<int> next{0};atomic<bool> failed{false};
  array<const Expert*,256> selected{};
+#ifdef LAMQ_V16
+ array<Byte*,256> copies{};
+#endif
  Mapping* release=nullptr;
  bool stopping=false;
+#ifdef LAMQ_V16
+ // An advisory check only. The owner still uses wait() before reading
+ // any newly staged bytes or publishing a slot.
+ bool complete(){
+  unique_lock<mutex> l(lock,try_to_lock);
+  return l.owns_lock()&&!active;
+ }
+#endif
  bool async_hints=env("ASYNC_HINTS","0")=="1";
  cpu_set_t initial{};
  Stage(){CPU_ZERO(&initial);sched_getaffinity(0,sizeof(initial),&initial);}
@@ -56,12 +67,19 @@ struct Stage {
     }else{
      auto& e=*selected[i-hints-1];
      if(madvise((void*)e.gu,e.length,MADV_POPULATE_READ))failed=true;
+#ifdef LAMQ_V16
+     else if(auto dst=copies[i-hints-1])memcpy(dst,e.gu,e.length);
+#endif
     }
    }
    l.lock();if(!--active)done.notify_one();
   }
  }
+#ifdef LAMQ_V16
+ void launch(int f,const Expert* tab,const IDs& wanted,Mapping* previous,Byte* const* slots=nullptr){
+#else
  void launch(int f,const Expert* tab,const IDs& wanted,Mapping* previous){
+#endif
   if(team.empty()){
    readers=stoi(env("READERS","2"));check(readers>=1&&readers<=8,"readers");
 #ifdef LAMQ_V14
@@ -72,6 +90,9 @@ struct Stage {
   fd=f;count=wanted.size();release=previous;
   for(int i=0;i<count;i++){
    const auto& e=tab[wanted[i]];selected[i]=&e;
+#ifdef LAMQ_V16
+   copies[i]=slots?slots[wanted[i]]:nullptr;
+#endif
    if(!async_hints)posix_fadvise(f,e.off,e.length,POSIX_FADV_WILLNEED);
   }
   {lock_guard<mutex> l(lock);next=0;active=team.size();++epoch;}

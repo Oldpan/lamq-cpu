@@ -105,7 +105,7 @@ template<int K> static void pp_many(const Job& z,const float* x,float* y,int m,i
    for(int j=0;j<n;j+=64){
     F a,b,c,e;
 #ifdef LAMQ_V14
-    if(K==2&&xeon::pairs)xeon::unpack(p,j,n,a,b,c,e);
+    if(K==2&&lut_route::pairs)lut_route::unpack(p,j,n,a,b,c,e);
     else
 #endif
     f.get(p,j,n,a,b,c,e);
@@ -130,8 +130,8 @@ extern "C" void ppgroup(const float* x,float* y,const Job *jobs,int count,int m,
   const Job& z=jobs[order[j/(m/grain)]];int lo=(j*grain)%m;
   if(z.t==1){runzen(z,x,y,m,n,lo,grain);return;}
 #ifdef LAMQ_V14
-  if(z.t<=10 && ((z.k==2 && xeon::pairs)||xeon::direct_lut(z,n))){
-   xeon::run(z,x,y,m,n,lo,grain,true);
+  if(z.t<=10 && ((z.k==2 && lut_route::pairs)||lut_route::direct_lut(z,n))){
+   lut_route::run(z,x,y,m,n,lo,grain,true);
    return;
   }
 #endif

@@ -23,10 +23,10 @@ struct ExpertCache {
    used-=e.length;index.erase(e.addr);order.pop_back();
   }
  }
- int access(const Expert *tab,const i64* ids,int fd){
+ int access(const Expert *tab,const i64* ids,int fd,Byte* const* retained=nullptr){
   int mask=0;
   for(int i=0;i<8;i++){
-   auto& e=tab[ids[i]];if(!e.length)continue;
+   auto& e=tab[ids[i]];if(!e.length||(retained&&retained[ids[i]]))continue;
    requests++;disk_size+=e.length;
    if(limit&&index.count(e.gu)){repeat++;retain(e);continue;}
    mask|=1<<i;

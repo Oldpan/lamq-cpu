@@ -3,6 +3,21 @@
 #include "cache.hpp"
 #include "expand.hpp"
 #include "stage.hpp"
+#ifdef LAMQ_V16
+#include "../v16/resident.hpp"
+#endif
+#ifdef LAMQ_PROFILE
+struct StageCounts {
+ long unique=0,miss=0,bytes=0;
+ double barrier=0;
+ void write(){
+  cerr<<"{\"cold_groups\":"<<unique<<",\"staged_groups\":"<<miss
+      <<",\"stagedMiB\":"<<bytes/1048576.<<",\"reader_fence\":"<<barrier<<"}";
+  *this={};
+ }
+};
+inline StageCounts io_counts;
+#endif
 inline const bool early_drop=env("EARLY_DROP","1")=="1";
 struct ExpertBuffers {
  Vec a,b,c,sg;
@@ -12,6 +27,9 @@ struct ExpertBuffers {
  }
 };
 struct Layer{
+#ifdef LAMQ_V16
+ Retained retained;
+#endif
  int index;Store pack; Mapping cold;
  unordered_map<string,Vec> w;unordered_map<string,Linear> linears;Linear router;
  array<Expert,256> experts{};array<vector<int8_t>,256> hot_signs;
@@ -202,16 +220,35 @@ struct Layer{
   iota(order.begin(),order.end(),0);
   for(int e:ids)(t==1?met.tgf:met.ppf)[index*256+e]++;
   double at=now();
+#ifdef LAMQ_V16
+  int mask=t==1?cache.access(experts.data(),ids.data(),cold.fd,retained.slots.data()):0;
+#else
   int mask=t==1?cache.access(experts.data(),ids.data(),cold.fd):0;
+#endif
   array<uint8_t,256> misses{};
   bool prefill=!tiled&&t>1;
   bool stream=staged&&(verifying||prefill)&&t>1&&!cache.limit;
   array<int,256> slot{};IDs wanted;
   if(stream){
+#ifdef LAMQ_V16
+   for(int e:ids)if(experts[e].length&&!retained.slots[e]&&!slot[e]){
+    wanted.push_back(e);slot[e]=int(wanted.size());
+   }
+   retained.assign(index,experts.data(),wanted,prefill);
+#else
    for(int e:ids)if(experts[e].length&&!slot[e]){wanted.push_back(e);slot[e]=int(wanted.size());}
+#endif
    if(prefill)sort(wanted.begin(),wanted.end(),[&](int a,int b){return experts[a].off<experts[b].off;});
    if(early_drop)stage.wait();
+#ifdef LAMQ_PROFILE
+   io_counts.miss+=wanted.size();
+   for(int e:wanted)io_counts.bytes+=experts[e].length;
+#endif
+#ifdef LAMQ_V16
+   if(!wanted.empty()||previous)stage.launch(cold.fd,experts.data(),wanted,previous,retained.slots.data());
+#else
    stage.launch(cold.fd,experts.data(),wanted,previous);
+#endif
   } else if(verifying&&t>1){
    for(int r=0;r<t;r++){
     int m=cache.access(experts.data(),ids.data()+8*r,cold.fd);
@@ -233,6 +270,9 @@ struct Layer{
   auto &a=buf.a,&b=buf.b,&c=buf.c,&sg=buf.sg;
   vector<Job> jobs(2*total);int count=8,ready=0;
   auto unpack_signs=[&](int begin,int end){
+#ifdef LAMQ_V16
+   if(t>1)return; // consume packed signs directly in the activation
+#endif
    for(int i=begin;i<end;i++){
     auto &e=experts[ids[order[i]]];auto dst=sg.data()+i*512;
     for(int j=0;j<512;j+=16){
@@ -251,7 +291,19 @@ struct Layer{
    for(int i=begin;i<end;i++)for(int j=0;j<512;j+=16){
     const auto gate=_mm512_loadu_ps(b.data()+i*1024+j);
     const auto up=_mm512_loadu_ps(b.data()+i*1024+512+j);
+#ifdef LAMQ_V16
+    __m512 sign;
+    if(t==1)sign=_mm512_loadu_ps(sg.data()+i*512+j);
+    else{
+     const auto& e=experts[ids[order[i]]];
+     if(e.length){
+      uint16_t mask;memcpy(&mask,e.signs+j/8,2);
+      sign=_mm512_mask_blend_ps(mask,_mm512_set1_ps(-1.f),one);
+     }else sign=_mm512_cvtepi32_ps(_mm512_cvtepi8_epi32(_mm_loadu_si128((const __m128i*)(e.signs+j))));
+    }
+#else
     const auto sign=_mm512_loadu_ps(sg.data()+i*512+j);
+#endif
     auto rate=one/(one+_ZGVeN16v_expf(_mm512_min_ps(-gate,_mm512_set1_ps(88.f))));
     _mm512_storeu_ps(c.data()+i*512+j,(gate*rate)*(up*sign));
    }
@@ -270,7 +322,14 @@ struct Layer{
     auto& z=experts[e];if(!verifying)cache.retain(z);
     jobs[count]={z.gu,z.gs,z.gl,z.g,i,j-i};jobs[total+count]={z.dn,z.ds,z.dl,z.d,i,j-i};
     if(stream){
+#ifdef LAMQ_PROFILE
+     if(z.length)++io_counts.unique;
+#endif
+#ifdef LAMQ_V16
+     if(!slot[e])ready++;
+#else
      if(!z.length)ready++;
+#endif
     }else if(z.length&&(!verifying||misses[e]))req.insert(req.end(),{z.off,z.length,(i64)z.gu});
     ++count;i=j;
    }
@@ -281,6 +340,11 @@ struct Layer{
     met.access+=now()-at;
    }
    for(int i=0;i<total;i++)copy_n(rot.data()+(order[i]/8)*2048,2048,a.data()+i*2048);
+#ifdef LAMQ_V16
+   // If staging already finished, issue one GU and one down projection
+   // over the entire tile. Otherwise overlap the ready part with the reader.
+   if(stream&&!prefill&&ready&&ready<count&&stage.complete())ready=0;
+#endif
    if(stream){
     if(ready){
      at=now();(prefill?ppgroup:batchgroup)(a.data(),b.data(),jobs.data(),ready,1024,2048);
@@ -289,7 +353,11 @@ struct Layer{
      // During MTP verification, finish the ready projections before the
      // I/O fence only when there is a cold tail to overlap.
      static const bool overlap=env("V14_OVERLAP","1")=="1";
+#ifdef LAMQ_V16
+     if(prefill||(overlap&&ready<count&&!stage.complete())){
+#else
      if(prefill||(overlap&&ready<count)){
+#endif
 #else
      if(prefill){
 #endif
@@ -300,6 +368,12 @@ struct Layer{
      }
     }
     at=now();stage.wait();met.access+=now()-at;
+#ifdef LAMQ_V16
+    retained.publish(experts.data(),wanted);
+#endif
+#ifdef LAMQ_PROFILE
+    io_counts.barrier+=now()-at;
+#endif
    }
    unpack_signs(offset,total);
   }
@@ -314,11 +388,24 @@ struct Layer{
   cache.prune();met.access+=now()-at;
   vector<int> inv(total);for(int i=0;i<total;i++)inv[order[i]]=i;
   for(int i=0;i<t;i++){
+#ifdef LAMQ_V16
+   // Keep the router's original eight-term order without a 2048-float temporary.
+   for(int j=0;j<2048;j+=16){
+    auto sum=_mm512_setzero_ps();
+    for(int k=8*i;k<8*i+8;k++){
+     auto row=_mm512_load_ps(a.data()+inv[k]*2048+j);
+     sum+=row*_mm512_set1_ps(probs[k]);
+    }
+    auto dst=out.data()+i*2048+j;
+    _mm512_store_ps(dst,_mm512_load_ps(dst)+sum);
+   }
+#else
    alignas(64) float acc[2048]={};
    for(int j=8*i;j<8*i+8;j++){
     auto src=a.data()+inv[j]*2048;for(int l=0;l<2048;l++)acc[l]+=src[l]*probs[j];
    }
    for(int j=0;j<2048;j++)out[i*2048+j]+=acc[j];
+#endif
   }
   return out;
  }

@@ -41,6 +41,9 @@ template<int K> static void runbatch(const float*x,float*y,const B*code,const _F
                                   const float* lut,int t,int m,int n){
  Packed<K> f;f.init(lut);
  int grain=std::max(8,(((m+31)/32)+7)&~7);
+#ifdef LAMQ_V16
+ if(m>=2048)grain=std::max(8,(((m+79)/80)+7)&~7);
+#endif
  work::launch((m+grain-1)/grain,[&](int i){
   multirows<K>(f,x,y,code,sc,t,m,n,i*grain,std::min((i+1)*grain,m));
  });
@@ -59,11 +62,25 @@ template<int G> static void experts_impl(const float* x,float*y,const Job* jobs,
  int order[32],len=0;
  for(int k:{2,3,4})for(int i=0;i<count;i++)if(jobs[i].k==k)order[len++]=i;
  assert(len==count);
+#ifdef LAMQ_V16
+ // Assign wide and expensive groups first so the last core does not
+ // finish an entire high-cost tile while all other workers are waiting.
+ if(host16::zen)std::sort(order,order+len,[&](int a,int b){
+  return jobs[a].k+jobs[a].t > jobs[b].k+jobs[b].t;
+ });
+#endif
  work::launch(count*m/G,[&](int j){
   const Job& z=jobs[order[j*G/m]];int lo=(j*G)%m;
+#ifdef LAMQ_V16
+  if(host16::zen&&n==512&&z.k==2&&!host16::pairs){
+   Packed<2> f;
+   multirows<2>(f,x+z.first*n,y+z.first*m,z.code,z.sc,z.t,m,n,lo,lo+G);
+   return;
+  }
+#endif
 #ifdef LAMQ_V14
-  if(xeon::direct_lut(z,n)){
-   xeon::run(z,x,y,m,n,lo,G,false);
+  if(lut_route::direct_lut(z,n)){
+   lut_route::run(z,x,y,m,n,lo,G,false);
    return;
   }
 #endif
@@ -77,6 +94,13 @@ template<int G> static void experts_impl(const float* x,float*y,const Job* jobs,
  });
 }
 extern "C" void batchgroup(const float* x,float*y,const Job* jobs,int count,int m,int n){
+#ifdef LAMQ_V16
+ if(host16::zen&&flex){
+  if(m==1024&&count<=6)experts_impl<32>(x,y,jobs,count,m,n);
+  else experts_impl<64>(x,y,jobs,count,m,n);
+  return;
+ }
+#endif
  if(flex && m==1024 && count<5)experts_impl<32>(x,y,jobs,count,m,n);
  else if(flex && m==2048 && count>=10)experts_impl<128>(x,y,jobs,count,m,n);
  else experts_impl<64>(x,y,jobs,count,m,n);

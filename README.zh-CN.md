@@ -1,5 +1,9 @@
 # LAMQ CPU · Qwen4-35B-A3B
 
+**[v16 纯 CPU 性能分析与三档内存实测](v16/README.zh-CN.md)** · [English](v16/README.md) · [复现命令](v16/REPRODUCE.md)
+
+实验版 v16 在测试样例上与 v15 的主模型分数逐位一致。三档中最快一档汇总解码为 5.45 tok/s，低于同机 v15 的 5.66 tok/s。这台 AMD 虚拟机上仍建议日常聊天使用 v15。
+
 **[v15 多轮聊天实测](v15/README.zh-CN.md)** · [English](v15/README.md) · [10 轮对话原始记录](v15/results/)
 
 编译 v15 后设置 `LAMQ_ENGINE=v15`，即可启用普通文本实时推送、已生成回答复用和多会话缓存。v15 对照在 AMD EPYC 虚拟机完成。下面的 Intel 实验使用不同的任务。

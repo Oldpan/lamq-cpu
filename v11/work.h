@@ -8,6 +8,13 @@
 // Synchronous, one producer. A ticket holds epoch, count and index.
 // No worker reads the stack task unless it has claimed a valid ticket.
 // The last completion releases the producer, even if unrelated threads slept.
+#ifdef LAMQ_PROFILE
+#include <chrono>
+static double calls=0,jobs=0,tail=0;
+extern "C" void pool_counters(double* p){
+ p[0]=calls;p[1]=jobs;p[2]=tail;calls=jobs=tail=0;
+}
+#endif
 namespace work {
 struct alignas(128) Tickets {std::atomic<uint64_t> value{0};} issued;
 struct alignas(128) Completion {std::atomic<int> left{0};} pending;
@@ -56,7 +63,13 @@ template<typename Body> static inline void launch(int count,Body body){
  pending.left.store(count,std::memory_order_relaxed);
  issued.value.store((uint64_t(++epoch)<<32)|(uint64_t(count)<<16),std::memory_order_release);
  while(take()){}
+#ifdef LAMQ_PROFILE
+ auto mark=std::chrono::steady_clock::now();
+#endif
  while(pending.left.load(std::memory_order_acquire))_mm_pause();
+#ifdef LAMQ_PROFILE
+ ++calls;jobs+=count;tail+=std::chrono::duration<double>(std::chrono::steady_clock::now()-mark).count();
+#endif
 }
 }
 extern "C" void pool_start(int size){

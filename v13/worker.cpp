@@ -2,6 +2,9 @@
 #ifdef LAMQ_V14
 #include "../v14/policy.hpp"
 #endif
+#ifdef LAMQ_PROFILE
+#include "../v16/profile.hpp"
+#endif
 #include <sstream>
 #include <random>
 // One pinned prefix. Prefix KV and complete QSA groups stay in their original
@@ -121,6 +124,9 @@ int main()try{
   if(hit&&n==int(saved.ids.size())&&saved.logits.empty())hit=false;
   if(!hit)saved=Prefix{};
   met.reset();tiled=false;verifying=false;
+#ifdef LAMQ_PROFILE
+  Profile metrics;
+#endif
 #ifdef LAMQ_V15
   if(resume){
    check(m.pos==d.pos+1&&m.pos<n,"invalid live offset");
@@ -176,6 +182,9 @@ int main()try{
    return id;
   };
 #ifdef LAMQ_V14
+#ifdef LAMQ_PROFILE
+  metrics.prompt();
+#endif
   ProposalDepth policy(modeSetting);
   double ppGroup=met.group,ppIo=met.access,ppAttn=met.attention;
   if(profile)met.reset();
@@ -187,6 +196,9 @@ int main()try{
 #else
    int budget=min(2,limit-count-1);
 #endif
+#ifdef LAMQ_PROFILE
+   double roundStart=now();Costs beforeDraft;
+#endif
    IDs inputs={pending};int base=d.pos;
    if(budget){
     check(base+1==m.pos,"draft offset");pool_start(tg);
@@ -197,7 +209,13 @@ int main()try{
    // The final non-speculative step still needs a draft KV row for reuse.
    if(chat&&!budget)d.sync(inputs,m.hidden.data()+m.hidden.size()-8192);
 #endif
+#ifdef LAMQ_PROFILE
+   metrics.draft.add(beforeDraft);double targetStart=now();metrics.propose+=targetStart-roundStart;Costs beforeMain;
+#endif
    Vec z=m.forward(inputs,inputs.size()>1);
+#ifdef LAMQ_PROFILE
+   metrics.main.add(beforeMain);double syncStart=now();metrics.verify+=syncStart-targetStart;
+#endif
    int k=inputs.size()-1,ok=0;
    for(int j=0;j<=k;j++){
     pending=emit(z,j);if(j==k||pending!=inputs[j+1])break;
@@ -212,6 +230,9 @@ int main()try{
     if(ok&&syncNext)d.sync(IDs(inputs.begin()+1,inputs.begin()+ok+1),m.hidden.data());
    }
 #ifdef LAMQ_V14
+#ifdef LAMQ_PROFILE
+   metrics.resync+=now()-syncStart;metrics.record(k,ok,now()-roundStart);
+#endif
    policy.observe(ok,k);
 #endif
    offers+=k;accepted+=ok;
@@ -225,6 +246,9 @@ int main()try{
   }
 #endif
   auto elapsed=now()-begin;
+#ifdef LAMQ_PROFILE
+  metrics.report(ttft,elapsed,n-reused,count);
+#endif
 #ifdef LAMQ_V14
   if(profile){
    cerr<<setprecision(8)<<"profile pp_gu_dn="<<ppGroup<<" pp_access="<<ppIo<<" pp_attn="<<ppAttn

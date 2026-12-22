@@ -1,7 +1,7 @@
 // Real model. Two slots total, one parked session. Never used as throughput data.
 import assert from 'node:assert/strict';
 import {worker,render} from '../v13/engine.mjs';
-process.env.LAMQ_ENGINE='v15';
+process.env.LAMQ_ENGINE=process.env.LAMQ_ENGINE==='v16'?'v16':'v15';
 process.env.V15_SESSIONS='2';
 process.env.V15_PARK_MIB='100';
 const w=worker(),log=[];

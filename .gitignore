@@ -43,3 +43,7 @@ node_modules/
 
 /v15/local/
 /v15/worker
+
+/v16/local/
+/v16/worker
+/v16/bench-kernel
